@@ -1,0 +1,75 @@
+name: Build & Release
+
+# Every push/PR to master is built and tested.
+# Pushing a tag such as v1.3.1 also publishes a GitHub release.
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The in-app updater downloads releases/download/v{FileVersion}/grzyClothTool.zip,
+      # so a tag that differs from FileVersion would break updates.
+      - name: Check that the tag matches FileVersion
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          $csproj = [xml](Get-Content grzyClothTool/grzyClothTool.csproj -Raw)
+          $version = $csproj.SelectSingleNode('//FileVersion').InnerText
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            Write-Output "::error::Tag $env:GITHUB_REF_NAME does not match FileVersion $version in grzyClothTool.csproj"
+            exit 1
+          }
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # Must run first: it puts CodeWalker.dll into packages/, which grzyClothTool references.
+      - name: Build CodeWalker
+        run: dotnet build CodeWalker/CodeWalker/CodeWalker.csproj -c Release
+
+      # grzyClothTool.Tests.Wpf is left out: it drives the real app and needs an interactive desktop.
+      - name: Unit tests
+        run: dotnet test grzyClothTool.UnitTests/grzyClothTool.UnitTests.csproj -c Release
+
+      - name: Publish
+        run: dotnet publish grzyClothTool/grzyClothTool.csproj -c Release -o publish
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: grzyClothTool
+          path: publish
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: grzyClothTool
+          path: publish
+
+      # The updater expects grzyClothTool.exe at the root of the zip.
+      - name: Create zip
+        run: cd publish && test -f grzyClothTool.exe && zip -qr ../grzyClothTool.zip .
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" grzyClothTool.zip --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
