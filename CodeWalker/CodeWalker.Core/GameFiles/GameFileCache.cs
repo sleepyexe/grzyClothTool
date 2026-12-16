@@ -28,7 +28,7 @@ namespace CodeWalker.GameFiles
         private Dictionary<uint, Archetype> archetypeDict = new Dictionary<uint, Archetype>();
         private Dictionary<uint, RpfFileEntry> textureLookup = new Dictionary<uint, RpfFileEntry>();
         private Dictionary<MetaHash, MetaHash> textureParents;
-        private Dictionary<MetaHash, MetaHash> hdtexturelookup;
+        private Dictionary<MetaHash, MetaHash> hdtexturelookup = null;
 
         private object updateSyncRoot = new object();
         private object requestSyncRoot = new object();
