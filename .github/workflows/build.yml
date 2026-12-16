@@ -45,7 +45,9 @@ jobs:
 
       # Single file: the updater replaces the exe while running from the new version's own folder.
       - name: Publish
-        run: dotnet publish grzyClothTool/grzyClothTool.csproj -c Release -o publish -p:PublishSingleFile=true
+        run: |
+          dotnet publish grzyClothTool/grzyClothTool.csproj -c Release -o publish -p:PublishSingleFile=true
+          if (Test-Path publish/*.dll) { throw "Expected a single-file build, but publish/ contains loose DLLs" }
 
       - uses: actions/upload-artifact@v7
         with:
