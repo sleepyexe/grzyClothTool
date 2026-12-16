@@ -14,6 +14,8 @@ public static class GlobalConstants
 
     public const int MAX_DRAWABLE_TEXTURES = 26;
     public const string ASSETS_FOLDER_NAME = "project_assets";
+    // Repository (owner/name) that updates and release info are fetched from.
+    public const string GITHUB_REPOSITORY = "sleepyexe/grzyClothTool";
     public static readonly Uri DISCORD_INVITE_URL = new("https://discord.gg/HCQutNhxWt");
     public static readonly string GRZY_TOOLS_URL = "https://grzy.tools";
 }

@@ -266,6 +266,7 @@ mc:Ignorable="d">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <c:CustomButton Grid.Column="0" 
@@ -286,7 +287,28 @@ mc:Ignorable="d">
                         </c:CustomButton.DropdownContent>
                     </c:CustomButton>
 
-                    <c:CustomButton Grid.Column="1" 
+                    <c:CustomButton Grid.Column="1"
+                                   Image="Sort"
+                                   Tooltip="Auto sort: fill empty slots in earlier addons with drawables from later ones"
+                                   ToolTipService.InitialShowDelay="0"
+                                   MyBtnClickEvent="AutoSort_Btn"
+                                   Padding="2,8"
+                                   Width="32"
+                                   Margin="0,0,4,0"
+                                   CornerRadius="5">
+                        <c:CustomButton.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Fill addon capacity"
+                                          ToolTip="Move drawables up from later addons until earlier ones are full. Reserved slots are kept."
+                                          Click="AutoSortCapacity_Click" />
+                                <MenuItem Header="Fill reserved slots"
+                                          ToolTip="Replace reserved slots with the last drawables of later addons. Other drawables keep their numbers."
+                                          Click="AutoSortReserved_Click" />
+                            </ContextMenu>
+                        </c:CustomButton.ContextMenu>
+                    </c:CustomButton>
+
+                    <c:CustomButton Grid.Column="2" 
                                    Image="TrashCanOutline" 
                                    Tooltip="Delete selected drawable" 
                                    ToolTipService.InitialShowDelay="0" 

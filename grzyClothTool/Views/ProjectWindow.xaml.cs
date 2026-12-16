@@ -503,6 +503,72 @@ namespace grzyClothTool.Views
             }
         }
 
+        private void AutoSort_Btn(object sender, RoutedEventArgs e)
+        {
+            // Icon button is too small for a dropdown, so the two sort modes live in a context menu.
+            if (sender is CustomButton btn && btn.ContextMenu != null)
+            {
+                btn.ContextMenu.PlacementTarget = btn;
+                btn.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Top;
+                btn.ContextMenu.IsOpen = true;
+            }
+        }
+
+        private void AutoSortCapacity_Click(object sender, RoutedEventArgs e)
+        {
+            if (MainWindow.AddonManager.Addons.Count < 2)
+            {
+                CustomMessageBox.Show("Auto sort needs at least two addons to move drawables between.",
+                    "Auto Sort",
+                    CustomMessageBox.CustomMessageBoxButtons.OKOnly,
+                    CustomMessageBox.CustomMessageBoxIcon.Information);
+                return;
+            }
+
+            var result = CustomMessageBox.Show(
+                "This will move drawables up from later addons to fill leftover capacity in earlier ones, and remove any addon left empty. Reserved slots are kept." +
+                "\n\nThis will CHANGE NUMBERS of drawables in later addons!\n\nDo you want to continue?",
+                "Auto Sort - Fill addon capacity",
+                CustomMessageBox.CustomMessageBoxButtons.YesNo,
+                CustomMessageBox.CustomMessageBoxIcon.Warning);
+
+            if (result != CustomMessageBox.CustomMessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            MainWindow.AddonManager.RedistributeDrawables();
+            LogHelper.Log("Auto sorted drawables across addons (fill addon capacity)", LogType.Info);
+        }
+
+        private void AutoSortReserved_Click(object sender, RoutedEventArgs e)
+        {
+            var result = CustomMessageBox.Show(
+                "This will replace reserved slots with the last drawables of the same type from later addons, and remove any addon left empty." +
+                "\n\nThis will CHANGE NUMBERS of the moved drawables only.\n\nDo you want to continue?",
+                "Auto Sort - Fill reserved slots",
+                CustomMessageBox.CustomMessageBoxButtons.YesNo,
+                CustomMessageBox.CustomMessageBoxIcon.Warning);
+
+            if (result != CustomMessageBox.CustomMessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var filled = MainWindow.AddonManager.FillReservedSlots();
+            if (filled > 0)
+            {
+                LogHelper.Log($"Auto sorted drawables: filled {filled} reserved slot(s)", LogType.Info);
+            }
+            else
+            {
+                CustomMessageBox.Show("No reserved slots could be filled. There are none, or later addons have no drawables of the same type.",
+                    "Auto Sort - Fill reserved slots",
+                    CustomMessageBox.CustomMessageBoxButtons.OKOnly,
+                    CustomMessageBox.CustomMessageBoxIcon.Information);
+            }
+        }
+
         private void BuildResource_Btn(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrEmpty(MainWindow.AddonManager.ProjectName))

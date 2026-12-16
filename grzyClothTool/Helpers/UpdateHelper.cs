@@ -1,4 +1,5 @@
-﻿using System;
+﻿using grzyClothTool.Constants;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -19,6 +20,7 @@ public static class UpdateHelper
     private static Mutex _appMutex;
     private const int MAX_RETRIES = 5;
     private const int INITIAL_RETRY_DELAY_MS = 100;
+    private static readonly TimeSpan DOWNLOAD_TIMEOUT = TimeSpan.FromMinutes(10);
 
     static UpdateHelper()
     {
@@ -233,7 +235,9 @@ public static class UpdateHelper
 
             App.splashScreen.AddMessage($"Downloading v{latestVersion}...");
             
-            await DownloadUpdate(latestVersion, cts.Token);
+            // The package is ~100 MB, so it can't share the short timeout of the version check
+            using var downloadCts = new CancellationTokenSource(DOWNLOAD_TIMEOUT);
+            await DownloadUpdate(latestVersion, downloadCts.Token);
         }
         catch (OperationCanceledException)
         {
@@ -260,7 +264,7 @@ public static class UpdateHelper
     {
         try
         {
-            string url = "https://raw.githubusercontent.com/grzybeek/grzyClothTool/master/grzyClothTool/grzyClothTool.csproj";
+            string url = $"https://raw.githubusercontent.com/{GlobalConstants.GITHUB_REPOSITORY}/master/grzyClothTool/grzyClothTool.csproj";
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseContentRead);
@@ -282,7 +286,7 @@ public static class UpdateHelper
 
     private static async Task DownloadUpdate(string version, CancellationToken cancellationToken)
     {
-        string url = $"https://github.com/grzybeek/grzyClothTool/releases/download/v{version}/grzyClothTool.zip";
+        string url = $"https://github.com/{GlobalConstants.GITHUB_REPOSITORY}/releases/download/v{version}/grzyClothTool.zip";
         string downloadZip = Path.Combine(_updateFolder, "grzyClothTool.zip");
 
         try

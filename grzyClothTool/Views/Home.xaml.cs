@@ -169,7 +169,7 @@ namespace grzyClothTool.Views
 
         private async Task FetchLatestRelease()
         {
-            var url = "https://api.github.com/repos/grzybeek/grzyClothTool/releases/latest";
+            var url = $"https://api.github.com/repos/{GlobalConstants.GITHUB_REPOSITORY}/releases/latest";
 
             App.httpClient.DefaultRequestHeaders.UserAgent.Clear();
             App.httpClient.DefaultRequestHeaders.Add("User-Agent", "grzyClothTool");
@@ -247,7 +247,7 @@ namespace grzyClothTool.Views
             {
                 Process.Start(new ProcessStartInfo
                 {
-                    FileName = "https://github.com/grzybeek/grzyClothTool/releases",
+                    FileName = $"https://github.com/{GlobalConstants.GITHUB_REPOSITORY}/releases",
                     UseShellExecute = true
                 });
             }

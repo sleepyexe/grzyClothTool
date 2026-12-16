@@ -1042,6 +1042,61 @@ namespace grzyClothTool.Models
             }
         }
 
+        /// <summary>
+        /// Replaces reserved slots with drawables of the same type taken from the end of later addons.
+        /// The taken drawable gets the number of the reserved slot, all other drawables keep theirs.
+        /// Returns the number of filled slots.
+        /// </summary>
+        public int FillReservedSlots()
+        {
+            lock (AddonsLock)
+            {
+                int filled = 0;
+
+                for (int i = 0; i < Addons.Count - 1; i++)
+                {
+                    var target = Addons[i].Drawables;
+
+                    foreach (var reserved in target.Where(d => d.IsReserved).OrderBy(d => d.Number).ToList())
+                    {
+                        bool IsSameType(GDrawable d) =>
+                            d.TypeNumeric == reserved.TypeNumeric && d.IsProp == reserved.IsProp && d.Sex == reserved.Sex;
+
+                        var source = Addons.Skip(i + 1).LastOrDefault(a => a.Drawables.Any(d => !d.IsReserved && IsSameType(d)));
+                        if (source == null)
+                        {
+                            continue;
+                        }
+
+                        var donor = source.Drawables.Where(d => !d.IsReserved && IsSameType(d)).MaxBy(d => d.Number);
+                        source.Drawables.Remove(donor);
+
+                        // Only reserved slots can come after the donor, shift them to keep numbers contiguous
+                        foreach (var trailing in source.Drawables.Where(d => IsSameType(d) && d.Number > donor.Number))
+                        {
+                            trailing.Number--;
+                        }
+
+                        donor.Number = reserved.Number;
+                        target[target.IndexOf(reserved)] = donor;
+                        filled++;
+                    }
+                }
+
+                if (filled > 0)
+                {
+                    foreach (var emptyAddon in Addons.Where(a => a.Drawables.Count == 0).ToList())
+                    {
+                        DeleteAddon(emptyAddon);
+                    }
+
+                    SaveHelper.SetUnsavedChanges(true);
+                }
+
+                return filled;
+            }
+        }
+
         private void AdjustAddonNames()
         {
             for (int i = 0; i < Addons.Count; i++)
