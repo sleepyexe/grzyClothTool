@@ -43,8 +43,9 @@ jobs:
       - name: Unit tests
         run: dotnet test grzyClothTool.UnitTests/grzyClothTool.UnitTests.csproj -c Release
 
+      # Single file: the updater replaces the exe while running from the new version's own folder.
       - name: Publish
-        run: dotnet publish grzyClothTool/grzyClothTool.csproj -c Release -o publish
+        run: dotnet publish grzyClothTool/grzyClothTool.csproj -c Release -o publish -p:PublishSingleFile=true
 
       - uses: actions/upload-artifact@v7
         with:
