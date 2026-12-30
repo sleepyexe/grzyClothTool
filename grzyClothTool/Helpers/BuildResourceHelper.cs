@@ -33,8 +33,9 @@ public class BuildResourceHelper
 
     private readonly List<string> firstPersonFiles = [];
     private BuildResourceType _buildResourceType;
+    private readonly FolderNamingFormat _folderNamingFormat;
 
-    public BuildResourceHelper(string name, string path, IProgress<int> progress, BuildResourceType resourceType, bool splitAddons)
+    public BuildResourceHelper(string name, string path, IProgress<int> progress, BuildResourceType resourceType, bool splitAddons, FolderNamingFormat folderNamingFormat = FolderNamingFormat.Default)
     {
         _projectName = name;
         _buildPath = path;
@@ -42,6 +43,7 @@ public class BuildResourceHelper
         _progress = progress;
         _buildResourceType = resourceType;
         _splitAddons = splitAddons;
+        _folderNamingFormat = folderNamingFormat;
 
         shouldUseNumber = MainWindow.AddonManager.Addons.Count > 1;
 
@@ -96,6 +98,10 @@ public class BuildResourceHelper
         var ymtPath = Path.Combine(streamDirectory, $"{pedName}_{projectName}.ymt");
         fileOperations.Add(File.WriteAllBytesAsync(ymtPath, ymtBytes));
 
+        var typeItemCounts = drawables
+            .GroupBy(x => new { x.TypeNumeric, x.IsProp })
+            .ToDictionary(g => g.Key, g => g.Count());
+
         foreach (var group in drawableGroups)
         {
             foreach (var d in group)
@@ -103,8 +109,10 @@ public class BuildResourceHelper
                 var tempYddPath = yddPathsDict[d];
 
                 var drawablePedName = d.IsProp ? $"{pedName}_p" : pedName;
-                
-                var folderPath = SimplePathBuilder.BuildPath(d, _buildPath, _buildResourceType);
+
+                var totalItemsOfType = typeItemCounts.TryGetValue(new { d.TypeNumeric, d.IsProp }, out var cnt) ? cnt : 0;
+                var folderPath = SimplePathBuilder.BuildPath(d, _buildPath, _buildResourceType,
+                    _folderNamingFormat, counter, shouldUseNumber, totalItemsOfType);
                 Directory.CreateDirectory(folderPath);
                 
                 var prefix = RemoveInvalidChars($"{drawablePedName}_{projectName}^");

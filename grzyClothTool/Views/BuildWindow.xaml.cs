@@ -83,6 +83,20 @@ namespace grzyClothTool.Views
             }
         }
 
+        private FolderNamingFormat _folderNamingFormat;
+        public FolderNamingFormat SelectedFolderNamingFormat
+        {
+            get => _folderNamingFormat;
+            set
+            {
+                if (_folderNamingFormat != value)
+                {
+                    _folderNamingFormat = value;
+                    OnPropertyChanged(nameof(SelectedFolderNamingFormat));
+                }
+            }
+        }
+
         private bool _isWarningVisible;
         public bool IsWarningVisible
         {
@@ -253,7 +267,7 @@ namespace grzyClothTool.Views
                 timer.Start();
 
                 var progress = new Progress<int>(value => ProgressValue += value);
-                var buildHelper = new BuildResourceHelper(ProjectName, BuildPath, progress, _resourceType, SplitAddons);
+                var buildHelper = new BuildResourceHelper(ProjectName, BuildPath, progress, _resourceType, SplitAddons, SelectedFolderNamingFormat);
 
                 await Task.Run(() => BuildResource(buildHelper)); // moved out of ui thread, so users don't think tool stopped responding
 
@@ -303,6 +317,19 @@ namespace grzyClothTool.Views
                 {
                     split_addons.IsEnabled = MainWindow.AddonManager.Addons.Count > 1;
                 }
+            }
+        }
+
+        private void FolderFormat_ChangedEvent(object sender, RoutedEventArgs e)
+        {
+            if (sender is ModernLabelRadioButton radioButton && radioButton.IsChecked == true)
+            {
+                SelectedFolderNamingFormat = radioButton.Label switch
+                {
+                    "Default" => FolderNamingFormat.Default,
+                    "Drawable-TotalItems" => FolderNamingFormat.DrawableTotalItems,
+                    _ => FolderNamingFormat.Default
+                };
             }
         }
 

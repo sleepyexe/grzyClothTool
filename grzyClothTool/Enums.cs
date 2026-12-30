@@ -23,6 +23,12 @@ public class Enums
         Singleplayer
     }
 
+    public enum FolderNamingFormat
+    {
+        Default = 0,
+        DrawableTotalItems = 1
+    }
+
     public enum ComponentNumbers
     {
         head = 0,
